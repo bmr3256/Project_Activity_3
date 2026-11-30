@@ -34,7 +34,7 @@ def test_none_ip():
     assert validate_ip(None) is False
 
 
-# IP VERSION TESTS
+# IP versions test
 
 def test_ipv4_version():
     assert get_ip_version("192.168.1.1") == "IPv4"
@@ -48,7 +48,7 @@ def test_invalid_ip_version():
     assert get_ip_version("invalid-ip") == "Invalid"
 
 
-# IPV4 API TESTS
+# IPV4 api test
 
 @patch("main.requests.get")
 def test_get_ipv4_success(mock_get):
@@ -81,7 +81,7 @@ def test_get_ipv4_invalid_address(mock_get):
     assert get_ipv4() == "Unavailable"
 
 
-# IPV6 API TESTS
+# IPV6 api tests
 
 @patch("main.requests.get")
 def test_get_ipv6_success(mock_get):
@@ -103,7 +103,7 @@ def test_get_ipv6_failure(mock_get):
     assert get_ipv6() == "Unavailable"
 
 
-# IP INFORMATION TESTS
+# IP info tests
 
 @patch("main.requests.get")
 def test_get_ip_information_success(mock_get):

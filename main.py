@@ -1,43 +1,104 @@
+
 import requests
+import ipaddress
 
-# API 
+# api config
 
-def get_ipv4(): #Gets IPv4 address using ipify.
+IPV4_URL = "https://api.ipify.org?format=json"
+IPV6_URL = "https://api6.ipify.org?format=json"
+
+TIMEOUT = 5
+
+
+# IP validation
+
+def validate_ip(ip_address):
+    """Checks whether an IP address is valid."""
+
+    if not ip_address:
+        return False
+
     try:
-        response = requests.get(
-            "https://api.ipify.org?format=json",
-            timeout=5
-        )
+        ipaddress.ip_address(ip_address)
+        return True
+
+    except ValueError:
+        return False
+
+
+def get_ip_version(ip_address):
+    """Identifies whether an address is IPv4 or IPv6."""
+
+    try:
+        address = ipaddress.ip_address(ip_address)
+        return f"IPv{address.version}"
+
+    except ValueError:
+        return "Invalid"
+
+
+# api functions
+
+def get_ipv4():
+    """Gets IPv4 address using ipify."""
+
+    try:
+        response = requests.get(IPV4_URL, timeout=TIMEOUT)
         response.raise_for_status()
 
         data = response.json()
-        return data["ip"]
+        ip = data["ip"]
 
-    except (requests.RequestException, KeyError, ValueError):
+        if get_ip_version(ip) != "IPv4":
+            return "Unavailable"
+
+        return ip
+
+    except (
+        requests.RequestException,
+        KeyError,
+        ValueError,
+        TypeError
+    ):
         return "Unavailable"
 
 
-def get_ipv6(): #Gets IPv6 address using ipify.
+def get_ipv6():
+    """Gets IPv6 address using ipify."""
+
     try:
-        response = requests.get(
-            "https://api6.ipify.org?format=json",
-            timeout=5
-        )
+        response = requests.get(IPV6_URL, timeout=TIMEOUT)
         response.raise_for_status()
 
         data = response.json()
-        return data["ip"]
+        ip = data["ip"]
 
-    except (requests.RequestException, KeyError, ValueError):
+        if get_ip_version(ip) != "IPv6":
+            return "Unavailable"
+
+        return ip
+
+    except (
+        requests.RequestException,
+        KeyError,
+        ValueError,
+        TypeError
+    ):
         return "Unavailable"
 
 
-def get_ip_information(ip_address): #Gets extra IP info vusing ipwho.is
+def get_ip_information(ip_address):
+    """Gets extra IP information using ipwho.is."""
+
+    if not validate_ip(ip_address):
+        return None
+
     try:
         response = requests.get(
             f"https://ipwho.is/{ip_address}",
             timeout=10
         )
+
         response.raise_for_status()
 
         data = response.json()
@@ -57,11 +118,15 @@ def get_ip_information(ip_address): #Gets extra IP info vusing ipwho.is
             "asn": connection.get("asn", "Unavailable")
         }
 
-    except (requests.RequestException, ValueError):
+    except (
+        requests.RequestException,
+        ValueError,
+        TypeError
+    ):
         return None
 
 
-# Starts App
+# launch
 
 if __name__ == "__main__":
     from gui import create_application
